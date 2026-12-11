@@ -176,8 +176,8 @@ impl PickerState {
                 .count();
 
             // Clear all siblings.
-            for i in header_idx + 1..section_end {
-                if let Entry::Item { checked, .. } = &mut self.entries[i] {
+            for entry in &mut self.entries[header_idx + 1..section_end] {
+                if let Entry::Item { checked, .. } = entry {
                     *checked = false;
                 }
             }
@@ -212,8 +212,8 @@ impl PickerState {
             .all(|i| matches!(self.entries[i], Entry::Item { checked: true, .. }));
         let target = !all_checked;
 
-        for i in header_idx + 1..section_end {
-            if let Entry::Item { checked, .. } = &mut self.entries[i] {
+        for entry in &mut self.entries[header_idx + 1..section_end] {
+            if let Entry::Item { checked, .. } = entry {
                 *checked = target;
             }
         }
@@ -224,8 +224,8 @@ impl PickerState {
     /// Bound to Backspace in radio sections to clear the current pick.
     pub fn clear_current_section(&mut self) {
         let (header_idx, section_end) = self.section_bounds(self.current_entry_idx());
-        for i in header_idx + 1..section_end {
-            if let Entry::Item { checked, .. } = &mut self.entries[i] {
+        for entry in &mut self.entries[header_idx + 1..section_end] {
+            if let Entry::Item { checked, .. } = entry {
                 *checked = false;
             }
         }
@@ -259,9 +259,7 @@ impl PickerState {
         if let Entry::Header { collapsed, .. } = &mut self.entries[header_idx] {
             *collapsed = true;
         }
-        for i in header_idx + 1..section_end {
-            self.visible[i] = false;
-        }
+        self.visible[header_idx + 1..section_end].fill(false);
         self.rebuild_nav_stops();
         self.focus_entry(header_idx);
         self.ensure_cursor_visible();
@@ -274,9 +272,7 @@ impl PickerState {
         if let Entry::Header { collapsed, .. } = &mut self.entries[header_idx] {
             *collapsed = false;
         }
-        for i in header_idx + 1..section_end {
-            self.visible[i] = true;
-        }
+        self.visible[header_idx + 1..section_end].fill(true);
         self.rebuild_nav_stops();
         // Prefer the first item of the expanded section; fall back to the header.
         let target = (header_idx + 1..section_end)
